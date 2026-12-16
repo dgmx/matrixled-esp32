@@ -11,7 +11,7 @@
 | 1 | Breadboard o regleta | Para el bus de alimentación y señales |
 | ~20 | Cables dupont | Macho-macho / macho-hembra según tu montaje |
 | 1 | Convertidor de nivel lógico (opcional pero recomendado) | 3.3 V ↔ 5 V, 4 canales (74HC125, 74LVC245 o bi-direccional) |
-| 1 | Caja impresa o cartón (opcional) | Para montar la matriz de 4 módulos en línea |
+| 1 | Caja impresa en 3D o cartón (opcional) | [thing:4655690](https://www.thingiverse.com/thing:4655690): modelo para alojar los 4 módulos en línea; también sirve una caja de cartón |
 | 1 | Ordenador o móvil | Con navegador y conectado a la misma red WiFi 2.4 GHz |
 
 ## Software
