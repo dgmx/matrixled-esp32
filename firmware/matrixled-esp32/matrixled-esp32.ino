@@ -4,6 +4,17 @@
 #include <MD_MAX72xx.h>
 #include <SPI.h>
 
+// Configuracion privada: config.h NO se versiona. Copia config.h.example y rellenalo.
+// Si no existe, se usan placeholders para que el sketch compile igualmente.
+#if __has_include("config.h")
+  #include "config.h"
+#else
+  #warning "config.h no encontrado: usando placeholders. Copia config.h.example a config.h."
+  #define WIFI_SSID "TU_SSID"
+  #define WIFI_PASSWORD "TU_PASSWORD"
+  #define MDNS_NAME "matriz"
+#endif
+
 #define HARDWARE_TYPE MD_MAX72XX::FC16_HW
 #define MAX_DEVICES 4
 
@@ -23,8 +34,8 @@ String header;
 // const char* ssid = "Nombr3-Wifi";
 // const char* password = "P4ssw0rd";
 
-const char* ssid     = "TU_SSID"; // Establecer SSID red WiFi de tu casa 
-const char* password = "TU_PASSWORD"; // Establecer contraseña red WiFi de tu casa
+const char* ssid     = WIFI_SSID;     // Definido en config.h (no versionado)
+const char* password = WIFI_PASSWORD; // Definido en config.h (no versionado)
 
 // WiFi Server object and parameters
 WiFiServer server(80);
@@ -372,11 +383,13 @@ void setup() {
   }
   Serial.println("\nWiFi connected");
 
-  // mDNS: permite abrir la web con http://matriz.local aunque cambie la IP
-  if (MDNS.begin("matriz"))
+  // mDNS: permite abrir la web con http://<MDNS_NAME>.local aunque cambie la IP
+  if (MDNS.begin(MDNS_NAME))
   {
     MDNS.addService("http", "tcp", 80);
-    Serial.println("mDNS listo: http://matriz.local");
+    Serial.print("mDNS listo: http://");
+    Serial.print(MDNS_NAME);
+    Serial.println(".local");
   }
   else
   {

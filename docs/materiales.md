@@ -54,7 +54,7 @@ Alternativa avanzada: alimentar los módulos a 3.3 V. Algunos funcionan, pero el
 
 ## Comprobación previa antes de WiFi
 
-Se recomienda montar y probar primero el ejemplo [sinWiFi](../examples/no_http/README.md), con tres frases fijas. Así descartas problemas de cableado antes de meter WiFi, HTTP, UTF-8 y mDNS en la ecuación.
+Se recomienda montar y probar primero el ejemplo [sin WiFi](../examples/matriz8x32_esp32_no_http/README.md), con tres frases fijas. Así descartas problemas de cableado antes de meter WiFi, HTTP, UTF-8 y mDNS en la ecuación.
 
 ## Red
 

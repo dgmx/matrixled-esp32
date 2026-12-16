@@ -9,7 +9,8 @@
 | Emojis o caracteres no latinos salen como `?` | La fuente de MD_MAX72XX solo cubre Latin-1 | Es normal; usa una fuente personalizada o equivalente ASCII |
 | La web sale con acentos raros | Falta `charset` | Comprueba `<meta charset="UTF-8">` y la cabecera `Content-Type` |
 | `NO_SSID_AVAIL` en serie | SSID de 5 GHz o fuera de alcance | Usa red 2.4 GHz, acércate al router |
-| `CONNECT_FAILED` | Contraseña incorrecta | Revisa `password` (mayúsculas y caracteres especiales) |
+| `CONNECT_FAILED` | Contraseña incorrecta | Revisa `WIFI_PASSWORD` en `config.h` (mayúsculas y caracteres especiales) |
+| Compila pero conecta a `TU_SSID` | Falta `config.h` | Copia `config.h.example` a `config.h` y rellena los tres valores |
 | Se conecta pero no hay web | Servidor no arrancado o IP equivocada | Mira `Assigned IP` en serie y comprueba `curl http://IP/` |
 | `matriz.local` no resuelve | mDNS no arrancó o equipo en otra VLAN | Revisa `mDNS listo:` en serie; usa la IP; comprueba Avahi/Bonjour en el cliente |
 | El puerto serie está ocupado al subir | Monitor serie del IDE abierto | Ciérralo antes de subir; el IDE lo puede reabrir después |
@@ -23,7 +24,7 @@
 
 ## Cómo depurar paso a paso
 
-1. **Sin WiFi primero.** Sube [el ejemplo sin HTTP](../examples/no_http/README.md). Si ahí no se ven las frases, el problema es cableado/alimentación.
+1. **Sin WiFi primero.** Sube [el ejemplo sin HTTP](../examples/matriz8x32_esp32_no_http/README.md). Si ahí no se ven las frases, el problema es cableado/alimentación.
 2. **Monitor serie a 115200.** Debe aparecer `WiFi connected`, `mDNS listo`, MAC e IP.
 3. **Prueba HTTP con `curl`.** Primero por IP, luego por `matriz.local`.
 4. **Prueba del formulario.** Envía `hola` (sin acentos) y comprueba `New Msg: hola` en serie.

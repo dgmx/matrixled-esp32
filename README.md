@@ -27,7 +27,7 @@ Panel de control web para una matriz de LEDs 8×32 (4 módulos 8×8 con MAX7219)
 | [UTF-8 y la fuente de la matriz](docs/utf8.md) | Por qué salían caracteres raros y cómo se resolvió, byte a byte |
 | [Red, mDNS e IP fija](docs/red.md) | DHCP, mDNS, reserva por MAC, IP estática, puertos |
 | [Solución de problemas](docs/troubleshooting.md) | Síntomas, causas y soluciones |
-| [Ejemplo sin WiFi](examples/no_http/README.md) | Sketch mínimo para probar la matriz antes de añadir red |
+| [Ejemplo sin WiFi](examples/matriz8x32_esp32_no_http/README.md) | Sketch mínimo para probar la matriz antes de añadir red |
 
 ---
 
@@ -36,12 +36,17 @@ Panel de control web para una matriz de LEDs 8×32 (4 módulos 8×8 con MAX7219)
 ```text
 matrixled-esp32/
 ├── README.md
+├── LICENSE                          # MIT
 ├── .gitignore
+├── .github/
+│   └── workflows/
+│       └── build.yml                # Compila en cada push / PR
 ├── firmware/
 │   └── matrixled-esp32/
-│       └── matrixled-esp32.ino      # Sketch principal (ID +/-, mDNS, UTF-8)
+│       ├── matrixled-esp32.ino      # Sketch principal (web, mDNS, UTF-8)
+│       └── config.h.example         # Plantilla de credenciales (copiar a config.h)
 ├── examples/
-│   └── no_http/
+│   └── matriz8x32_esp32_no_http/
 │       ├── README.md
 │       └── matriz8x32_esp32_no_http.ino
 └── docs/
@@ -104,16 +109,21 @@ arduino-cli lib install MD_MAX72XX@3.5.1
 arduino-cli lib install MD_Parola@3.7.5
 ```
 
-### 2. Configurar el WiFi
+### 2. Configurar el WiFi (y el nombre mDNS)
 
-Abrir `firmware/matrixled-esp32/matrixled-esp32.ino` y sustituir:
+Copiar la plantilla y rellenar los tres valores:
 
-```cpp
-const char* ssid     = "TU_SSID";
-const char* password = "TU_PASSWORD";
+```bash
+cp firmware/matrixled-esp32/config.h.example firmware/matrixled-esp32/config.h
 ```
 
-> Por seguridad el repositorio **no contiene la contraseña real** usada durante las pruebas. Rellena esos dos campos antes de compilar. El ESP32 solo se conecta a redes **2.4 GHz**.
+```cpp
+#define WIFI_SSID     "TU_SSID"
+#define WIFI_PASSWORD "TU_PASSWORD"
+#define MDNS_NAME     "matriz"     // -> http://matriz.local
+```
+
+`config.h` está en `.gitignore`, así que tus credenciales **nunca se suben al repositorio**. Si no lo creas, el sketch compila igualmente con placeholders y avisa por consola; pero no conectará a tu red. El ESP32 solo soporta WiFi **2.4 GHz**.
 
 ### 3. Cablear y alimentar
 
@@ -160,8 +170,8 @@ Escribe, por ejemplo, `Computación y Robótica en Español ¡ñ!` y pulsa **Env
 
 | Qué | Dónde | Valor por defecto |
 |---|---|---|
-| WiFi | `ssid`, `password` | Placeholders |
-| Nombre mDNS | `MDNS.begin("matriz")` | `matriz` → `matriz.local` |
+| WiFi | `config.h` → `WIFI_SSID`, `WIFI_PASSWORD` | Placeholders |
+| Nombre mDNS | `config.h` → `MDNS_NAME` | `matriz` → `matriz.local` |
 | Nº de módulos | `MAX_DEVICES` | `4` (8×32) |
 | Tipo de hardware | `HARDWARE_TYPE` | `MD_MAX72XX::FC16_HW` |
 | CS | `CS_PIN` | `21` |
@@ -197,6 +207,24 @@ La explicación completa de todas las variables está en [docs/manual.md](docs/m
 
 ---
 
+## Integración continua
+
+`.github/workflows/build.yml` compila **los dos sketches** en cada `push`, `pull_request` y ejecución manual:
+
+1. Instala `arduino-cli`, el core ESP32 4.0.0 y las librerías `MD_MAX72XX` / `MD_Parola`.
+2. Copia `config.h.example` a `config.h` dentro de la CI (no hay secretos en el repo).
+3. Ejecuta `arduino-cli compile` para el firmware principal y para el ejemplo sin WiFi.
+
+Así cualquier cambio que rompa la compilación se detecta antes de grabar la placa. Para probarlo en local:
+
+```bash
+cp firmware/matrixled-esp32/config.h.example firmware/matrixled-esp32/config.h
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/matrixled-esp32
+arduino-cli compile --fqbn esp32:esp32:esp32 examples/matriz8x32_esp32_no_http
+```
+
+---
+
 ## Licencia
 
-Uso educativo y libre para replicar la actividad. Añade aquí la licencia que prefieras si vas a publicarlo.
+[MIT](LICENSE) — Copyright (c) 2026 Diego. Puedes cambiar el titular en `LICENSE` si lo publicas bajo otro nombre.

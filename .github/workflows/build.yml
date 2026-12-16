@@ -1,0 +1,35 @@
+name: Build ESP32 firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@4.0.0
+
+      - name: Install libraries
+        run: |
+          arduino-cli lib install "MD_MAX72XX@3.5.1"
+          arduino-cli lib install "MD_Parola@3.7.5"
+
+      - name: Prepare private config for CI
+        run: cp firmware/matrixled-esp32/config.h.example firmware/matrixled-esp32/config.h
+
+      - name: Compile main firmware
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 firmware/matrixled-esp32
+
+      - name: Compile no-WiFi example
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 examples/matriz8x32_esp32_no_http

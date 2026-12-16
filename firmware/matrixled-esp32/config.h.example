@@ -1,0 +1,15 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// Copia este archivo como "config.h" en esta misma carpeta y rellena los valores.
+// config.h esta ignorado por Git: tus credenciales NO se subiran al repositorio.
+
+// Red WiFi (solo 2.4 GHz en el ESP32 original)
+#define WIFI_SSID     "TU_SSID"
+#define WIFI_PASSWORD "TU_PASSWORD"
+
+// Nombre mDNS: se accede con http://<MDNS_NAME>.local
+// Solo letras, numeros y guiones; nada de puntos ni espacios.
+#define MDNS_NAME "matriz"
+
+#endif // CONFIG_H

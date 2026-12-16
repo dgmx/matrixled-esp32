@@ -94,12 +94,22 @@ El objeto `P` es la interfaz principal hacia la matriz. Todas las órdenes (`dis
 ## 4. WiFi y servidor
 
 ```cpp
-const char* ssid     = "TU_SSID";
-const char* password = "TU_PASSWORD";
+#if __has_include("config.h")
+  #include "config.h"
+#else
+  #warning "config.h no encontrado: usando placeholders. Copia config.h.example a config.h."
+  #define WIFI_SSID "TU_SSID"
+  #define WIFI_PASSWORD "TU_PASSWORD"
+  #define MDNS_NAME "matriz"
+#endif
+
+const char* ssid     = WIFI_SSID;
+const char* password = WIFI_PASSWORD;
 WiFiServer server(80);
 ```
 
-- `ssid`/`password`: credenciales. En el repo están sustituidas por placeholders por seguridad. Solo redes **2.4 GHz**.
+- `config.h`: archivo **privado y no versionado** (está en `.gitignore`). Se crea copiando `config.h.example` y define `WIFI_SSID`, `WIFI_PASSWORD` y `MDNS_NAME`. Si no existe, el bloque `#else` define placeholders para que el sketch compile sin credenciales reales; el aviso aparece al compilar.
+- `ssid`/`password`: credenciales. Solo redes **2.4 GHz**.
 - `server(80)`: servidor TCP en el puerto HTTP estándar. `server.begin()` lo arranca en `setup()` y `server.available()` devuelve un `WiFiClient` cuando llega un navegador.
 
 El número 80 permite escribir la URL sin puerto (`http://matriz.local/`). Si lo cambias, tendrías que poner `http://matriz.local:8080/`.
@@ -388,13 +398,15 @@ Orden exacto y por qué:
 7. **mDNS**:
 
    ```cpp
-   if (MDNS.begin("matriz")) {
+   if (MDNS.begin(MDNS_NAME)) {
      MDNS.addService("http", "tcp", 80);
-     Serial.println("mDNS listo: http://matriz.local");
+     Serial.print("mDNS listo: http://");
+     Serial.print(MDNS_NAME);
+     Serial.println(".local");
    }
    ```
 
-   `MDNS.begin()` publica el nombre `matriz` en el multicast de la red. `addService()` además anuncia un servicio HTTP/TCP 80, para que sistemas tipo Bonjour lo detecten como equipo web.
+   `MDNS.begin()` publica el nombre definido en `config.h` (`matriz` por defecto) en el multicast de la red. `addService()` además anuncia un servicio HTTP/TCP 80, para que sistemas tipo Bonjour lo detecten como equipo web. El monitor serie imprime la URL resultante.
 
 8. `server.begin()` — arranca el servidor.
 9. `Serial.println(WiFi.macAddress())` — imprime la MAC (útil para reserva DHCP en el router).
@@ -474,8 +486,8 @@ Después `client.stop()` cierra la conexión. Finalmente se llama a `P.displayAn
 
 | Quieres... | Cambia |
 |---|---|
-| Otro nombre de red | `MDNS.begin("otro")` → `http://otro.local` |
-| Otra contraseña WiFi | `password` |
+| Otro nombre mDNS | `MDNS_NAME` en `config.h` → `http://otro.local` |
+| Otra contraseña WiFi | `WIFI_PASSWORD` en `config.h` |
 | Más/menos módulos | `MAX_DEVICES` (y el cableado en cascada) |
 | Otro modelo de matriz | `HARDWARE_TYPE` |
 | Texto inicial distinto | `strcpy(curMessage, "...")` usando bytes Latin-1 (`\363`, `\341`, `\351`…) |
@@ -494,7 +506,7 @@ Tras cualquier cambio: compilar, subir y abrir el monitor serie para ver los val
 Con ESP32 core 4.0.0 y placa `esp32:esp32:esp32`:
 
 ```text
-Sketch usa 1033840 bytes (78%) de flash (máx. 1310720)
+Sketch usa 1033848 bytes (78%) de flash (máx. 1310720)
 Variables globales 53396 bytes (16%) de RAM (máx. 327680)
 Quedan 274284 bytes para variables locales
 ```
@@ -505,7 +517,7 @@ El HTML embebido es de unos 6,5 KB y se almacena en flash (`const`), no en RAM.
 
 ## 16. Seguridad
 
-- La contraseña WiFi está en claro en el firmware. Para un proyecto real, usa un `config.h` no versionado o credenciales guardadas en NVS.
+- La contraseña WiFi se guarda en `config.h`, que está excluido por `.gitignore` y por tanto no se sube. Aun así está en claro en la flash del ESP32: para un despliegue real guarda credenciales en NVS.
 - No hay autenticación en la web: cualquiera en la misma red puede cambiar el mensaje.
 - mDNS solo funciona en la red local, pero eso **no** es una medida de seguridad: cualquier equipo de esa red puede resolver `matriz.local`.
 - El texto viaja por GET, por lo que queda en logs del navegador y en el monitor serie. Para un despliegue serio, usa POST.

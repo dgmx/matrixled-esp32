@@ -2,7 +2,7 @@
 
 ## 1. Direccionamiento actual
 
-Al arrancar, el ESP32 pide IP por DHCP a la red `JuliaDiego` (en el repo: `TU_SSID`). El monitor serie muestra algo como:
+Al arrancar, el ESP32 pide IP por DHCP a la red indicada en `WIFI_SSID` (`config.h`). Durante las pruebas se usó una red real; el repositorio solo guarda el placeholder `TU_SSID`. El monitor serie muestra algo como:
 
 ```text
 WiFi connected
@@ -28,13 +28,15 @@ El servidor escucha en el puerto 80, por eso no hace falta escribir `:80` en la 
 
 ### Qué hace
 
-`MDNS.begin("matriz")` hace que el ESP32 responda en la red local al nombre **`matriz.local`**. `MDNS.addService("http", "tcp", 80)` además anuncia que ofrece un servicio web en el puerto 80 (lo que sistemas tipo Bonjour/Avahi pueden descubrir).
+`MDNS.begin(MDNS_NAME)` hace que el ESP32 responda en la red local al nombre **`matriz.local`** (valor por defecto de `MDNS_NAME` en `config.h`). `MDNS.addService("http", "tcp", 80)` además anuncia que ofrece un servicio web en el puerto 80 (lo que sistemas tipo Bonjour/Avahi pueden descubrir).
 
 ```cpp
-if (MDNS.begin("matriz"))
+if (MDNS.begin(MDNS_NAME))
 {
   MDNS.addService("http", "tcp", 80);
-  Serial.println("mDNS listo: http://matriz.local");
+  Serial.print("mDNS listo: http://");
+  Serial.print(MDNS_NAME);
+  Serial.println(".local");
 }
 ```
 
@@ -62,11 +64,13 @@ curl -I http://matriz.local/
 
 ### Cambiar el nombre
 
+Edita `MDNS_NAME` en `config.h`:
+
 ```cpp
-MDNS.begin("panel-led");   // http://panel-led.local
+#define MDNS_NAME "panel-led"   // http://panel-led.local
 ```
 
-Recuerda actualizar también el README si lo documentas.
+No hace falta tocar el `.ino`. Recuerda actualizar también el README si lo documentas.
 
 ---
 
