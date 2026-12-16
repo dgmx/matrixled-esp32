@@ -1,0 +1,22 @@
+# Build artifacts de arduino-cli / Arduino IDE
+build/
+*.bin
+*.elf
+*.hex
+*.map
+*.eep
+*.lss
+*.sym
+*.zip
+
+# Credenciales reales (si decides separarlas en un archivo)
+secrets.h
+config.h
+
+# Editores / SO
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
