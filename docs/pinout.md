@@ -83,12 +83,9 @@ Pon `2` para 8×16 o `8` para 8×64. La dirección `PA_RIGHT`/`PA_LEFT`, el efec
 
 Por eso la fuente de 5 V recomendada es de **2 A**. El ESP32 por USB consume aparte (típicamente 100–250 mA con WiFi activo).
 
-## Caja / montaje mecánico
+## Montaje
 
-Modelo de caja impresa en 3D para los 4 módulos: [thing:4655690](https://www.thingiverse.com/thing:4655690).
-
-Antes de imprimir, comprueba que las medidas del modelo encajan con tus módulos FC16 (separación de taladros y grosor de la placa). Deja libre la entrada de los cables `DIN`, `CLK`, `CS`, `VCC` y `GND`, y ventilación si vas a dejar la matriz encendida mucho rato.
-
+Si usas una caja o soporte, deja libre la entrada de los cables `DIN`, `CLK`, `CS`, `VCC` y `GND`, y algo de ventilación si vas a dejar la matriz encendida mucho rato. Comprueba también que la parte trasera de los módulos no haga contacto con tornillos o superficies conductoras.
 ---
 
 Volver al [README](../README.md).

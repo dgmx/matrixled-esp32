@@ -77,14 +77,6 @@ matrixled-esp32/
 
 Detalles y cantidades en [docs/materiales.md](docs/materiales.md).
 
-### Caja impresa en 3D
-
-Para alojar los 4 módulos LED en línea existe este modelo en Thingiverse:
-
-- [thing:4655690 — caja para la matriz de 4 LEDs 8×8](https://www.thingiverse.com/thing:4655690)
-
-Comprueba las medidas de tu módulo FC16 antes de imprimir; si no tienes impresora, una caja de cartón con las mismas dimensiones sirve para las pruebas.
-
 ---
 
 ## Pines (resumen)
