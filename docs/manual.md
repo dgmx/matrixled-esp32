@@ -243,6 +243,7 @@ El delimitador elegido es `HTML`; puede ser cualquier identificador siempre que 
 | Elemento | id / name | Uso |
 |---|---|---|
 | `<p class="wifi">` | (ninguno) | Muestra el SSID al que está conectada la ESP32 |
+| `<img class="logo">` | (ninguno) | Logo genérico de 100×100 en la esquina superior derecha |
 | `<section class="preview">` | `preview`, `preview-label` | Muestra el texto mientras se escribe |
 | `<input type="text">` | `id="Message"`, `name="Message"`, `maxlength="255"` | Mensaje a enviar |
 | `<span id="count">` | `count` | Contador `n/255` |
@@ -254,6 +255,8 @@ El delimitador elegido es `HTML`; puede ser cualquier identificador siempre que 
 El formulario lleva `onsubmit="return false"` y el botón es `type="button"`, de modo que **no hay recarga de página** al enviar. La navegación la hace el `XMLHttpRequest`.
 
 La línea del WiFi contiene el marcador `__WIFI_SSID__`. Al responder, `loop()` lo localiza con `strstr()` y envía la página en tres partes: texto anterior, SSID real (`WiFi.SSID()`, o «Sin conexión» si se perdió el enlace) y texto posterior. `htmlEscape()` convierte `&`, `<`, `>`, `"` y `'` en entidades HTML para que un SSID con caracteres especiales no rompa la página. Enviar por partes evita duplicar los ~6 KB del HTML en memoria.
+
+El logo va dentro de `<div class="head">`, un contenedor `flex`: el texto ocupa el espacio restante y la imagen (`flex:0 0 100px`, `width/height:100px`) queda siempre a la derecha y dentro de `.card`, también en móvil. Es un logo **genérico** (una «M» de Matriz hecha con puntos LED), no el del centro. El archivo `firmware/matrixled-esp32/logo.png` mide 100×100 y `tools/make_logo.py` lo genera junto con `logo.h` (los bytes en `PROGMEM`). Si cambias la imagen, vuelve a ejecutar `python3 tools/make_logo.py` para regenerar el cabecero. `loop()` responde a `GET /logo.png` con `Content-Type: image/png` y esos bytes.
 
 ### 8.2 CSS
 

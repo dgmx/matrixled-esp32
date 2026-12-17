@@ -4,6 +4,7 @@
 #include <MD_MAX72xx.h>
 #include <SPI.h>
 #include <string.h>
+#include "logo.h"
 
 // Configuracion privada: config.h NO se versiona. Copia config.h.example y rellenalo.
 // Si no existe, se usan placeholders para que el sketch compile igualmente.
@@ -87,13 +88,17 @@ body{
   box-shadow:0 20px 60px rgba(0,0,0,.45);
   backdrop-filter:blur(12px);
 }
+.head{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px}
+.head-text{flex:1;min-width:0}
+.logo{flex:0 0 100px;width:100px;height:100px;object-fit:contain;
+  border-radius:12px;border:1px solid var(--line);background:#0d1326}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
   background:rgba(91,140,255,.15);border:1px solid rgba(91,140,255,.35);
   color:#bcd0ff;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
 .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80}
 h1{margin:16px 0 4px;font-size:26px;line-height:1.2}
 .sub{margin:0 0 8px;color:var(--muted);font-size:14px}
-.wifi{margin:0 0 18px;color:var(--muted);font-size:12px;word-break:break-word}
+.wifi{margin:0;color:var(--muted);font-size:12px;word-break:break-word}
 .wifi strong{color:#7dffd0;font-weight:600}
 .preview{
   margin:0 0 22px;padding:16px;border-radius:14px;background:#070b18;
@@ -139,10 +144,15 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}
 </head>
 <body>
 <main class="card">
-  <span class="badge"><span class="dot"></span>ESP32 · Matriz LED</span>
-  <h1>IES Campos de Nijar</h1>
-  <p class="sub">Computación y Robótica · Departamento de Informática</p>
-  <p class="wifi">WiFi conectada: <strong>__WIFI_SSID__</strong></p>
+  <div class="head">
+    <div class="head-text">
+      <span class="badge"><span class="dot"></span>ESP32 · Matriz LED</span>
+      <h1>IES Campos de Nijar</h1>
+      <p class="sub">Computación y Robótica · Departamento de Informática</p>
+      <p class="wifi">WiFi conectada: <strong>__WIFI_SSID__</strong></p>
+    </div>
+    <img class="logo" src="/logo.png" alt="Logo" width="100" height="100">
+  </div>
 
   <section class="preview">
     <span class="preview-label">Vista previa</span>
@@ -458,6 +468,17 @@ void loop() {
             // and a content-type so the client knows what's coming, then a blank line:
             szBuf[idxBuf] = '\0';
             client.flush();
+
+            // Logo 100x100 embebido en la flash (generado desde logo.png).
+            if (strncmp(szBuf, "GET /logo.png ", 14) == 0)
+            {
+              client.print(F("HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: "));
+              client.print(LOGO_PNG_LEN);
+              client.print(F("\r\nCache-Control: public, max-age=86400\r\nConnection: close\r\n\r\n"));
+              client.write(LOGO_PNG, LOGO_PNG_LEN);
+              break;
+            }
+
             getData(szBuf, BUF_SIZE);
 
             client.print(WebResponse);
