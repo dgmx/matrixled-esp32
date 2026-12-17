@@ -3,6 +3,7 @@
 #include <MD_Parola.h>
 #include <MD_MAX72xx.h>
 #include <SPI.h>
+#include <string.h>
 
 // Configuracion privada: config.h NO se versiona. Copia config.h.example y rellenalo.
 // Si no existe, se usan placeholders para que el sketch compile igualmente.
@@ -91,7 +92,9 @@ body{
   color:#bcd0ff;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
 .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80}
 h1{margin:16px 0 4px;font-size:26px;line-height:1.2}
-.sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+.sub{margin:0 0 8px;color:var(--muted);font-size:14px}
+.wifi{margin:0 0 18px;color:var(--muted);font-size:12px;word-break:break-word}
+.wifi strong{color:#7dffd0;font-weight:600}
 .preview{
   margin:0 0 22px;padding:16px;border-radius:14px;background:#070b18;
   border:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;
@@ -139,6 +142,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}
   <span class="badge"><span class="dot"></span>ESP32 · Matriz LED</span>
   <h1>IES Campos de Nijar</h1>
   <p class="sub">Computación y Robótica · Departamento de Informática</p>
+  <p class="wifi">WiFi conectada: <strong>__WIFI_SSID__</strong></p>
 
   <section class="preview">
     <span class="preview-label">Vista previa</span>
@@ -185,7 +189,7 @@ footer{margin-top:18px;text-align:center;color:var(--muted);font-size:11px}
 
     <button id="enviar" type="button" onclick="SendData()">Enviar a la matriz</button>
   </form>
-  <footer>Control remoto ESP32 · Diego J. González 2020</footer>
+  <footer>Control remoto ESP32 · Diego J. González 2026</footer>
 </main>
 
 <script>
@@ -226,6 +230,27 @@ const char *err2Str(wl_status_t code)
   case WL_DISCONNECTED:   return("CONNECT_FAILED"); break; // module is not configured in station mode
   default: return("??");
   }
+}
+
+// Escapa caracteres especiales para insertar el SSID de forma segura en el HTML.
+String htmlEscape(const String &s)
+{
+  String out;
+  out.reserve(s.length() + 8);
+  for (unsigned int i = 0; i < s.length(); i++)
+  {
+    char c = s.charAt(i);
+    switch (c)
+    {
+    case '&':  out += "&amp;";  break;
+    case '<':  out += "&lt;";   break;
+    case '>':  out += "&gt;";   break;
+    case '"':  out += "&quot;"; break;
+    case '\'': out += "&#39;";  break;
+    default:   out += c;
+    }
+  }
+  return out;
 }
 
 uint8_t htoi(char c)
@@ -436,7 +461,21 @@ void loop() {
             getData(szBuf, BUF_SIZE);
 
             client.print(WebResponse);
-            client.print(WebPage);
+
+            // Sustituye el marcador por el SSID real al que está conectada la ESP32.
+            static const char SSID_MARKER[] = "__WIFI_SSID__";
+            const char *marker = strstr(WebPage, SSID_MARKER);
+            if (marker == nullptr)
+            {
+              client.print(WebPage);
+            }
+            else
+            {
+              client.write(WebPage, marker - WebPage);
+              String ssidActual = (WiFi.status() == WL_CONNECTED) ? WiFi.SSID() : String("Sin conexión");
+              client.print(htmlEscape(ssidActual));
+              client.print(marker + strlen(SSID_MARKER));
+            }
             
             // The HTTP response ends with another blank line
             client.println();

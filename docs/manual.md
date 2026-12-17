@@ -242,6 +242,7 @@ El delimitador elegido es `HTML`; puede ser cualquier identificador siempre que 
 
 | Elemento | id / name | Uso |
 |---|---|---|
+| `<p class="wifi">` | (ninguno) | Muestra el SSID al que está conectada la ESP32 |
 | `<section class="preview">` | `preview`, `preview-label` | Muestra el texto mientras se escribe |
 | `<input type="text">` | `id="Message"`, `name="Message"`, `maxlength="255"` | Mensaje a enviar |
 | `<span id="count">` | `count` | Contador `n/255` |
@@ -251,6 +252,8 @@ El delimitador elegido es `HTML`; puede ser cualquier identificador siempre que 
 | `<button id="enviar">` | `enviar` | Dispara `SendData()` |
 
 El formulario lleva `onsubmit="return false"` y el botón es `type="button"`, de modo que **no hay recarga de página** al enviar. La navegación la hace el `XMLHttpRequest`.
+
+La línea del WiFi contiene el marcador `__WIFI_SSID__`. Al responder, `loop()` lo localiza con `strstr()` y envía la página en tres partes: texto anterior, SSID real (`WiFi.SSID()`, o «Sin conexión» si se perdió el enlace) y texto posterior. `htmlEscape()` convierte `&`, `<`, `>`, `"` y `'` en entidades HTML para que un SSID con caracteres especiales no rompa la página. Enviar por partes evita duplicar los ~6 KB del HTML en memoria.
 
 ### 8.2 CSS
 
