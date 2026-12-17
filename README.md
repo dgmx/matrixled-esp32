@@ -13,6 +13,7 @@ Panel de control web para una matriz de LEDs 8×32 (4 módulos 8×8 con MAX7219)
 - Muestra **á, é, í, ó, ú, ñ, Á, É, Í, Ó, Ú, Ñ, ¿, ¡, ü** correctamente en los LEDs (en vez del típico `Ã¡`).
 - Efecto de scroll a izquierda o derecha, invertido o normal, y velocidad ajustable.
 - Vista previa en vivo, contador de caracteres y confirmación visual del envío.
+- Muestra el **SSID conectado** y un logo genérico de 100×100 en la esquina superior derecha.
 - Acceso por IP (`http://192.168.1.138/`) o por nombre (`http://matriz.local/`).
 
 ---
@@ -44,7 +45,11 @@ matrixled-esp32/
 ├── firmware/
 │   └── matrixled-esp32/
 │       ├── matrixled-esp32.ino      # Sketch principal (web, mDNS, UTF-8)
-│       └── config.h.example         # Plantilla de credenciales (copiar a config.h)
+│       ├── config.h.example         # Plantilla de credenciales (copiar a config.h)
+│       ├── logo.png                 # Logo genérico 100x100 servido en /logo.png
+│       └── logo.h                   # Bytes del logo en PROGMEM (generado)
+├── tools/
+│   └── make_logo.py                 # Regenera logo.png y logo.h
 ├── examples/
 │   └── matriz8x32_esp32_no_http/
 │       ├── README.md
