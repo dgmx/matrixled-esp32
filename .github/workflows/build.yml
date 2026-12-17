@@ -28,7 +28,7 @@ jobs:
       - name: Install libraries
         run: |
           arduino-cli lib install "MD_MAX72XX@3.5.1"
-          arduino-cli lib install "MD_Parola@3.7.5"
+          arduino-cli lib install "MD_Parola@3.7.7"
 
       - name: Prepare private config for CI
         run: cp firmware/matrixled-esp32/config.h.example firmware/matrixled-esp32/config.h
